@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.*
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -41,7 +42,7 @@ class MainActivity : AppCompatActivity() {
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url.toString()
-                if (url.startsWith("https://wa.me") || url.startsWith("whatsapp://")) {
+                if (url.startsWith("https://wa.me") || url.startsWith("whatsapp://") || url.startsWith("tel:")) {
                     startActivity(Intent(Intent.ACTION_VIEW, request.url))
                     return true
                 }
@@ -52,6 +53,13 @@ class MainActivity : AppCompatActivity() {
             @JavascriptInterface
             fun openNotificationAccess() {
                 startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            }
+
+            @JavascriptInterface
+            fun dialNumberOrUssd(code: String) {
+                val encoded = Uri.encode(code)
+                val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$encoded"))
+                startActivity(intent)
             }
         }, "AndroidBridge")
 
