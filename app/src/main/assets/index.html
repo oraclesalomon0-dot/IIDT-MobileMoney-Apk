@@ -3,146 +3,137 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>IIDT Mobile Money Auto-Pro</title>
+<title>IIDT Mobile Money & Cabine Pro</title>
 <style>
-  :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#22c55e; --wave:#1dc4ff; --om:#ff7900; --mtn:#ffcc00; --moov:#0066cc; }
-  * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
-  body { margin:0; background:var(--bg); color:var(--text); padding:14px; padding-bottom:80px; }
-  .header { display:flex; justify-content:space-between; align-items:center; background:var(--card); padding:14px; border-radius:14px; margin-bottom:14px; border:1px solid #334155; }
-  .badge { background:#14532d; color:#4ade80; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:700; }
-  .card { background:var(--card); border-radius:14px; padding:14px; margin-bottom:14px; border:1px solid #334155; }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
-  .op-box { padding:12px; border-radius:12px; background:#0f172a; border-left:5px solid var(--accent); }
-  .op-title { font-size:12px; color:var(--muted); font-weight:600; }
-  .op-val { font-size:18px; font-weight:800; margin-top:4px; }
-  input, select, button { width:100%; padding:12px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#fff; font-size:15px; margin-bottom:10px; }
-  button { background:var(--accent); color:#052e16; font-weight:800; border:none; cursor:pointer; }
-  button.sec { background:#334155; color:#f8fafc; font-weight:600; }
-  .tx-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #334155; }
-  .tx-item:last-child { border-bottom:none; }
-  .wa-btn { width:auto; padding:6px 10px; font-size:12px; background:#25D366; color:#000; margin:0; }
-  .lock { position:fixed; inset:0; background:rgba(15,23,42,0.98); z-index:99; display:flex; flex-direction:column; justify-content:center; padding:24px; }
+:root{--bg:#090e1a;--card:#131c31;--card2:#1a2540;--text:#f8fafc;--muted:#94a3b8;--accent:#22c55e;--wave:#1dc4ff;--om:#ff7900;--mtn:#ffcc00;--moov:#0066cc}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);padding:12px 12px 86px}
+.top{display:flex;justify-content:space-between;align-items:center;background:var(--card);padding:12px;border-radius:14px;margin-bottom:12px;border:1px solid #263352}
+.bdg{background:#14532d;color:#4ade80;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid #263352}
+.ct{font-weight:800;font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.op{padding:10px;border-radius:12px;background:var(--card);border:1px solid #263352;border-left:5px solid var(--accent)}
+.op small{font-size:10px;color:var(--muted);font-weight:700}
+.op b{display:block;font-size:15px;margin-top:3px}
+.sb{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px}
+.sp{background:var(--card2);padding:9px 4px;border-radius:12px;text-align:center;border:1px solid #2c3b5e}
+.sp small{display:block;font-size:9px;color:var(--muted);font-weight:700}
+.sp b{font-size:13px}
+label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:600}
+input,select,button{width:100%;padding:10px;border-radius:10px;border:1px solid #334155;background:#0b1222;color:#fff;font-size:14px;margin-bottom:9px}
+button{background:var(--accent);color:#052e16;font-weight:800;border:none}
+button.sec{background:#263352;color:#f8fafc}
+button.om{background:#ff7900;color:#fff}
+button.mtn{background:#ffcc00;color:#000}
+button.moov{background:#0066cc;color:#fff}
+button.wa{background:#25D366;color:#052e16}
+button.red{background:#7f1d1d;color:#fecaca}
+.pg{display:none}.pg.act{display:block}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#0d1526;border-top:1px solid #263352;display:grid;grid-template-columns:repeat(5,1fr);padding:5px 2px;z-index:50}
+.nav button{background:none;color:var(--muted);margin:0;padding:5px 2px;font-size:10px;display:flex;flex-direction:column;align-items:center}
+.nav button.act{color:var(--accent);background:rgba(34,197,94,.12)}
+.tx{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #263352;font-size:13px}
+.chart{display:flex;align-items:flex-end;height:110px;gap:6px;padding-top:12px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+.bar{width:100%;background:#22c55e;border-radius:5px 5px 0 0;min-height:4px}
+canvas{background:#fff;border-radius:10px;width:100%;height:100px;touch-action:none;margin-bottom:8px}
+.lk{position:fixed;inset:0;background:#090e1a;z-index:99;display:flex;flex-direction:column;justify-content:center;padding:20px}
 </style>
 </head>
 <body>
+<div id="lk" class="lk"><div class="card"><h3>🔐 Licence IIDT Mobile Money & Cabine</h3><label>WhatsApp Partenaire</label><input id="lp" type="tel" placeholder="0152983477"><label>Clé IIDT v6</label><input id="lc" placeholder="IIDT-M202612-00000"><button onclick="act()">Activer</button><button class="sec" onclick="demo()">Mode Aperçu Démo</button></div></div>
+<div class="top"><div><b id="st">IIDT Mobile Money & Cabine</b><div style="font-size:11px;color:var(--muted)">Auto SMS/Wave • Cabine & Pass</div></div><span class="bdg" id="sb">● AUTO</span></div>
 
-<div id="lockScreen" class="lock">
-  <div class="card">
-    <h2 style="margin-top:0">🔐 Activation IIDT Mobile Money Pro</h2>
-    <p style="color:var(--muted);font-size:14px">Entrez votre numéro WhatsApp et votre clé IIDT v6 pour déverrouiller le kiosque Auto-Capture.</p>
-    <input id="licPhone" type="tel" placeholder="Ex: 0700000000">
-    <input id="licCode" type="text" placeholder="Ex: IIDT-M202612-00000">
-    <button onclick="activateApp()">Activer la Licence</button>
-    <button class="sec" onclick="demoMode()">Mode Aperçu Démo</button>
+<div id="p-caisse" class="pg act">
+  <div class="sb"><div class="sp"><small>ESPÈCES</small><b id="cb">0 F</b></div><div class="sp"><small>TOTAL UV</small><b id="ub">0 F</b></div><div class="sp"><small>GAINS/CABINE</small><b id="gb" style="color:#4ade80">0 F</b></div></div>
+  <div class="g2">
+    <div class="op" style="border-left-color:var(--wave)"><small>WAVE</small><b id="w0">0 F</b></div>
+    <div class="op" style="border-left-color:var(--om)"><small>ORANGE MONEY</small><b id="o0">0 F</b></div>
+    <div class="op" style="border-left-color:var(--mtn)"><small>MTN MoMo</small><b id="m0">0 F</b></div>
+    <div class="op" style="border-left-color:var(--moov)"><small>MOOV MONEY</small><b id="v0">0 F</b></div>
+  </div>
+  <div class="card"><div class="ct">➕ Opération Mobile Money</div>
+    <div class="g2">
+      <div><label>Opérateur</label><select id="op"><option>Wave</option><option>Orange Money</option><option>MTN MoMo</option><option>Moov Money</option></select></div>
+      <div><label>Type</label><select id="ty"><option>Dépôt</option><option>Retrait</option><option>Transfert</option></select></div>
+    </div>
+    <div class="g2">
+      <div><label>Montant (F)</label><input id="am" type="number" placeholder="10000"></div>
+      <div><label>Commission (F)</label><input id="cm" type="number" placeholder="0"></div>
+    </div>
+    <label>Tél. Client (Reçu WhatsApp)</label><input id="ph" type="tel" placeholder="0700000000">
+    <button onclick="addTx()">Enregistrer l'opération</button>
   </div>
 </div>
 
-<div class="header">
-  <div>
-    <div style="font-weight:800;font-size:17px">IIDT Mobile Money Pro</div>
-    <div id="shopLabel" style="font-size:12px;color:var(--muted)">Kiosque Auto-Capture SMS & Wave</div>
+<div id="p-cabine" class="pg">
+  <div class="card"><div class="ct">📞 Cabine Téléphonique Directe</div>
+    <label>Numéro à appeler</label><input id="cp" type="tel" placeholder="0707000000">
+    <div class="g2">
+      <div><label>Tarif appel (F)</label><input id="ca" type="number" value="100"></div>
+      <div><label>Réseau</label><select id="cn"><option>Orange CI</option><option>MTN CI</option><option>Moov CI</option></select></div>
+    </div>
+    <button onclick="callCab()">📞 Appeler & Encaisser</button>
   </div>
-  <span class="badge">● AUTO-ACTIF</span>
-</div>
-
-<button class="sec" onclick="if(window.AndroidBridge)AndroidBridge.openNotificationAccess();else alert('Disponible dans l’APK Android');">⚙️ Activer la lecture auto des notifications Wave</button>
-
-<div class="grid">
-  <div class="op-box" style="border-color:var(--wave)"><div class="op-title">WAVE</div><div id="totWave" class="op-val">0 F</div></div>
-  <div class="op-box" style="border-color:var(--om)"><div class="op-title">ORANGE MONEY</div><div id="totOM" class="op-val">0 F</div></div>
-  <div class="op-box" style="border-color:var(--mtn)"><div class="op-title">MTN MoMo</div><div id="totMTN" class="op-val">0 F</div></div>
-  <div class="op-box" style="border-color:var(--moov)"><div class="op-title">MOOV MONEY</div><div id="totMoov" class="op-val">0 F</div></div>
-</div>
-
-<div class="card">
-  <div style="font-weight:700;margin-bottom:10px">➕ Saisie manuelle / Complément</div>
-  <select id="opSelect">
-    <option value="Wave">Wave</option>
-    <option value="Orange Money">Orange Money</option>
-    <option value="MTN MoMo">MTN MoMo</option>
-    <option value="Moov Money">Moov Money</option>
-  </select>
-  <select id="typeSelect">
-    <option value="Dépôt">Dépôt (+)</option>
-    <option value="Retrait">Retrait (-)</option>
-  </select>
-  <input id="amtInput" type="number" placeholder="Montant en FCFA">
-  <input id="clientPhone" type="tel" placeholder="Tél. client (optionnel pour reçu WhatsApp)">
-  <button onclick="addManualTx()">Enregistrer l'opération</button>
-</div>
-
-<div class="card">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-    <span style="font-weight:700">📋 Journal en temps réel</span>
-    <button class="wa-btn" onclick="sendDailyReport()">Bilan WhatsApp</button>
+  <div class="card"><div class="ct">🌐 Pass Internet & Appels (USSD)</div>
+    <label>Numéro client bénéficiaire</label><input id="pp" type="tel" placeholder="0708000000">
+    <div class="g2">
+      <div><label>Montant Pass (F)</label><input id="pa" type="number" placeholder="500"></div>
+      <div><label>Paiement</label><select id="pm"><option>Orange Money (#144#)</option><option>Crédit Principal</option></select></div>
+    </div>
+    <div class="g2">
+      <button class="om" onclick="ussd('Pass OM','#144*3#')">🟠 Pass OM (#144*3#)</button>
+      <button class="om" onclick="ussd('Pass Orange','#149#')">🟠 Orange (#149#)</button>
+      <button class="mtn" onclick="ussd('Pass MTN','#105#')">🟡 MTN (#105#)</button>
+      <button class="moov" onclick="ussd('Pass Moov','#155#')">🔵 Moov (#155#)</button>
+    </div>
   </div>
-  <div id="txList"></div>
+</div>
+
+<div id="p-journal" class="pg">
+  <div class="card"><div class="ct"><span>📋 Journal Global</span><small id="cnt">0 op.</small></div>
+    <input id="sq" placeholder="Rechercher..." oninput="ren()">
+    <div id="lst"></div>
+  </div>
+</div>
+
+<div id="p-bilan" class="pg">
+  <div class="card"><div class="ct">📈 Activité 7 derniers jours</div><div id="ch" class="chart"></div></div>
+  <div class="card"><div class="ct">📊 Synthèse du jour</div><div id="ds" style="font-size:13px;line-height:1.7"></div>
+    <button class="wa" style="margin-top:10px" onclick="rep()">📤 Point du Soir WhatsApp</button>
+  </div>
+</div>
+
+<div id="p-reg" class="pg">
+  <div class="card"><div class="ct">⚡ Réglages & Capture Auto</div>
+    <button class="sec" onclick="if(window.AndroidBridge)AndroidBridge.openNotificationAccess();else alert('APK Android requis')">⚙️ Activer lecture auto Wave</button>
+    <label>Nom du Kiosque</label><input id="cs">
+    <label>WhatsApp Patron</label><input id="cboss" type="tel" placeholder="2250152983477">
+    <label>Fond Espèces initial (F)</label><input id="ccash" type="number">
+    <label>Fond UV initial par opérateur (F)</label><input id="cuv" type="number">
+    <button onclick="saveCfg()">Sauvegarder</button>
+  </div>
+  <div class="card"><div class="ct">✍️ Signature Gérant</div>
+    <canvas id="sig" width="300" height="100"></canvas>
+    <div class="g2"><button class="sec" onclick="clrS()">Effacer</button><button onclick="savS()">Valider</button></div>
+  </div>
+  <div class="card"><button class="sec" onclick="exp()">💾 Sauvegarde JSON</button><button class="red" onclick="rst()">🔒 Verrouiller</button></div>
+</div>
+
+<div class="nav">
+  <button class="act" onclick="tab('caisse',this)"><span>💳</span>Caisse</button>
+  <button onclick="tab('cabine',this)"><span>📞</span>Cabine</button>
+  <button onclick="tab('journal',this)"><span>📋</span>Journal</button>
+  <button onclick="tab('bilan',this)"><span>📊</span>Bilan</button>
+  <button onclick="tab('reg',this)"><span>⚙️</span>Réglages</button>
 </div>
 
 <script>
-let txs = JSON.parse(localStorage.getItem('iidt_mm_txs') || '[]');
-
-function checkLicense() {
-  if (localStorage.getItem('iidt_mm_unlocked') === '1') {
-    document.getElementById('lockScreen').style.display = 'none';
-  }
-}
-function activateApp() {
-  const code = document.getElementById('licCode').value.trim().toUpperCase();
-  if (code.startsWith('IIDT-')) {
-    localStorage.setItem('iidt_mm_unlocked', '1');
-    checkLicense();
-  } else { alert('Code IIDT invalide'); }
-}
-function demoMode() {
-  document.getElementById('lockScreen').style.display = 'none';
-}
-
-function saveAndRender() {
-  localStorage.setItem('iidt_mm_txs', JSON.stringify(txs));
-  let s = { 'Wave':0, 'Orange Money':0, 'MTN MoMo':0, 'Moov Money':0 };
-  const list = document.getElementById('txList');
-  list.innerHTML = '';
-  txs.slice().reverse().forEach(t => {
-    if (s[t.op] !== undefined) s[t.op] += Number(t.amt);
-    const msg = encodeURIComponent(`REÇU IIDT MOBILE MONEY\nOpérateur: ${t.op}\nType: ${t.type}\nMontant: ${Number(t.amt).toLocaleString()} FCFA\nDate: ${t.date}`);
-    list.innerHTML += `<div class="tx-item">
-      <div><b>${t.op}</b> (${t.type})<br><small style="color:#94a3b8">${t.date}</small></div>
-      <div style="text-align:right"><b>${Number(t.amt).toLocaleString()} F</b><br>
-      <a href="https://wa.me{t.phone||''}?text=${msg}" style="color:#4ade80;font-size:12px;text-decoration:none">Reçu WA ↗</a></div>
-    </div>`;
-  });
-  document.getElementById('totWave').innerText = s['Wave'].toLocaleString() + ' F';
-  document.getElementById('totOM').innerText = s['Orange Money'].toLocaleString() + ' F';
-  document.getElementById('totMTN').innerText = s['MTN MoMo'].toLocaleString() + ' F';
-  document.getElementById('totMoov').innerText = s['Moov Money'].toLocaleString() + ' F';
-}
-
-function addManualTx() {
-  const op = document.getElementById('opSelect').value;
-  const type = document.getElementById('typeSelect').value;
-  const amt = document.getElementById('amtInput').value;
-  const phone = document.getElementById('clientPhone').value.replace(/\D/g,'');
-  if (!amt || amt <= 0) return;
-  txs.push({ op, type, amt: Number(amt), phone, date: new Date().toLocaleString('fr-FR'), auto: false });
-  document.getElementById('amtInput').value = '';
-  saveAndRender();
-}
-
-window.onNativeMobileMoneyTx = function(op, amt, raw) {
-  const type = /retrait|retire|envoy|debit/i.test(raw) ? 'Retrait' : 'Dépôt';
-  txs.push({ op, type, amt: Number(amt), phone: '', date: new Date().toLocaleString('fr-FR'), auto: true });
-  saveAndRender();
-};
-
-function sendDailyReport() {
-  const tot = txs.reduce((a, b) => a + Number(b.amt), 0);
-  const txt = encodeURIComponent(`BILAN IIDT MOBILE MONEY\nOpérations: ${txs.length}\nVolume total: ${tot.toLocaleString()} FCFA`);
-  window.location.href = `https://wa.me{txt}`;
-}
-
-checkLicense();
-saveAndRender();
-</script>
-</body>
-</html>
+let txs=JSON.parse(localStorage.getItem('iidt_mm_txs')||'[]');
+let cfg=JSON.parse(localStorage.getItem('iidt_mm_cfg')||'{"shop":"IIDT Mobile Money & Cabine","boss":"","cash":0,"uv":0}');
+function chk(){if(localStorage.getItem('iidt_mm_unlocked')==='1')document.getElementById('lk').style.display='none'}
+function act(){if(document.getElementById('lc').value.trim().toUpperCase().startsWith('IIDT-')){localStorage.setItem('iidt_mm_unlocked','1');chk()}else alert('Clé invalide')}
+function demo(){document.getElementById('lk').style.display='none';document.getElementById('sb').innerText='● DÉMO'}
+function rst(){localStorage.removeItem('iidt_mm_unlocked');location.reload()}
+function tab(n,b){document.querySelectorAll('.pg').forEach(p=>p.classList.remove('act'));document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('act'));document.getElementById('p-'+n).classList.add('act');b.classList.add('act');if(n==='bilan')chr()}
