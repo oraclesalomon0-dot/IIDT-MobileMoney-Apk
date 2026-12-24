@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>IIDT Mobile Money Auto-Pro</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --accent:#22c55e; --wave:#1dc4ff; --om:#ff7900; --mtn:#ffcc00; --moov:#0066cc; }
+  * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+  body { margin:0; background:var(--bg); color:var(--text); padding:14px; padding-bottom:80px; }
+  .header { display:flex; justify-content:space-between; align-items:center; background:var(--card); padding:14px; border-radius:14px; margin-bottom:14px; border:1px solid #334155; }
+  .badge { background:#14532d; color:#4ade80; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:700; }
+  .card { background:var(--card); border-radius:14px; padding:14px; margin-bottom:14px; border:1px solid #334155; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+  .op-box { padding:12px; border-radius:12px; background:#0f172a; border-left:5px solid var(--accent); }
+  .op-title { font-size:12px; color:var(--muted); font-weight:600; }
+  .op-val { font-size:18px; font-weight:800; margin-top:4px; }
+  input, select, button { width:100%; padding:12px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#fff; font-size:15px; margin-bottom:10px; }
+  button { background:var(--accent); color:#052e16; font-weight:800; border:none; cursor:pointer; }
+  button.sec { background:#334155; color:#f8fafc; font-weight:600; }
+  .tx-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #334155; }
+  .tx-item:last-child { border-bottom:none; }
+  .wa-btn { width:auto; padding:6px 10px; font-size:12px; background:#25D366; color:#000; margin:0; }
+  .lock { position:fixed; inset:0; background:rgba(15,23,42,0.98); z-index:99; display:flex; flex-direction:column; justify-content:center; padding:24px; }
+</style>
+</head>
+<body>
+
+<div id="lockScreen" class="lock">
+  <div class="card">
+    <h2 style="margin-top:0">🔐 Activation IIDT Mobile Money Pro</h2>
+    <p style="color:var(--muted);font-size:14px">Entrez votre numéro WhatsApp et votre clé IIDT v6 pour déverrouiller le kiosque Auto-Capture.</p>
+    <input id="licPhone" type="tel" placeholder="Ex: 0700000000">
+    <input id="licCode" type="text" placeholder="Ex: IIDT-M202612-00000">
+    <button onclick="activateApp()">Activer la Licence</button>
+    <button class="sec" onclick="demoMode()">Mode Aperçu Démo</button>
+  </div>
+</div>
+
+<div class="header">
+  <div>
+    <div style="font-weight:800;font-size:17px">IIDT Mobile Money Pro</div>
+    <div id="shopLabel" style="font-size:12px;color:var(--muted)">Kiosque Auto-Capture SMS & Wave</div>
+  </div>
+  <span class="badge">● AUTO-ACTIF</span>
+</div>
+
+<button class="sec" onclick="if(window.AndroidBridge)AndroidBridge.openNotificationAccess();else alert('Disponible dans l’APK Android');">⚙️ Activer la lecture auto des notifications Wave</button>
+
+<div class="grid">
+  <div class="op-box" style="border-color:var(--wave)"><div class="op-title">WAVE</div><div id="totWave" class="op-val">0 F</div></div>
+  <div class="op-box" style="border-color:var(--om)"><div class="op-title">ORANGE MONEY</div><div id="totOM" class="op-val">0 F</div></div>
+  <div class="op-box" style="border-color:var(--mtn)"><div class="op-title">MTN MoMo</div><div id="totMTN" class="op-val">0 F</div></div>
+  <div class="op-box" style="border-color:var(--moov)"><div class="op-title">MOOV MONEY</div><div id="totMoov" class="op-val">0 F</div></div>
+</div>
+
+<div class="card">
+  <div style="font-weight:700;margin-bottom:10px">➕ Saisie manuelle / Complément</div>
+  <select id="opSelect">
+    <option value="Wave">Wave</option>
+    <option value="Orange Money">Orange Money</option>
+    <option value="MTN MoMo">MTN MoMo</option>
+    <option value="Moov Money">Moov Money</option>
+  </select>
+  <select id="typeSelect">
+    <option value="Dépôt">Dépôt (+)</option>
+    <option value="Retrait">Retrait (-)</option>
+  </select>
+  <input id="amtInput" type="number" placeholder="Montant en FCFA">
+  <input id="clientPhone" type="tel" placeholder="Tél. client (optionnel pour reçu WhatsApp)">
+  <button onclick="addManualTx()">Enregistrer l'opération</button>
+</div>
+
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <span style="font-weight:700">📋 Journal en temps réel</span>
+    <button class="wa-btn" onclick="sendDailyReport()">Bilan WhatsApp</button>
+  </div>
+  <div id="txList"></div>
+</div>
+
+<script>
+let txs = JSON.parse(localStorage.getItem('iidt_mm_txs') || '[]');
+
+function checkLicense() {
+  if (localStorage.getItem('iidt_mm_unlocked') === '1') {
+    document.getElementById('lockScreen').style.display = 'none';
+  }
+}
+function activateApp() {
+  const code = document.getElementById('licCode').value.trim().toUpperCase();
+  if (code.startsWith('IIDT-')) {
+    localStorage.setItem('iidt_mm_unlocked', '1');
+    checkLicense();
+  } else { alert('Code IIDT invalide'); }
+}
+function demoMode() {
+  document.getElementById('lockScreen').style.display = 'none';
+}
+
+function saveAndRender() {
+  localStorage.setItem('iidt_mm_txs', JSON.stringify(txs));
+  let s = { 'Wave':0, 'Orange Money':0, 'MTN MoMo':0, 'Moov Money':0 };
+  const list = document.getElementById('txList');
+  list.innerHTML = '';
+  txs.slice().reverse().forEach(t => {
+    if (s[t.op] !== undefined) s[t.op] += Number(t.amt);
+    const msg = encodeURIComponent(`REÇU IIDT MOBILE MONEY\nOpérateur: ${t.op}\nType: ${t.type}\nMontant: ${Number(t.amt).toLocaleString()} FCFA\nDate: ${t.date}`);
+    list.innerHTML += `<div class="tx-item">
+      <div><b>${t.op}</b> (${t.type})<br><small style="color:#94a3b8">${t.date}</small></div>
+      <div style="text-align:right"><b>${Number(t.amt).toLocaleString()} F</b><br>
+      <a href="https://wa.me{t.phone||''}?text=${msg}" style="color:#4ade80;font-size:12px;text-decoration:none">Reçu WA ↗</a></div>
+    </div>`;
+  });
+  document.getElementById('totWave').innerText = s['Wave'].toLocaleString() + ' F';
+  document.getElementById('totOM').innerText = s['Orange Money'].toLocaleString() + ' F';
+  document.getElementById('totMTN').innerText = s['MTN MoMo'].toLocaleString() + ' F';
+  document.getElementById('totMoov').innerText = s['Moov Money'].toLocaleString() + ' F';
+}
+
+function addManualTx() {
+  const op = document.getElementById('opSelect').value;
+  const type = document.getElementById('typeSelect').value;
+  const amt = document.getElementById('amtInput').value;
+  const phone = document.getElementById('clientPhone').value.replace(/\D/g,'');
+  if (!amt || amt <= 0) return;
+  txs.push({ op, type, amt: Number(amt), phone, date: new Date().toLocaleString('fr-FR'), auto: false });
+  document.getElementById('amtInput').value = '';
+  saveAndRender();
+}
+
+window.onNativeMobileMoneyTx = function(op, amt, raw) {
+  const type = /retrait|retire|envoy|debit/i.test(raw) ? 'Retrait' : 'Dépôt';
+  txs.push({ op, type, amt: Number(amt), phone: '', date: new Date().toLocaleString('fr-FR'), auto: true });
+  saveAndRender();
+};
+
+function sendDailyReport() {
+  const tot = txs.reduce((a, b) => a + Number(b.amt), 0);
+  const txt = encodeURIComponent(`BILAN IIDT MOBILE MONEY\nOpérations: ${txs.length}\nVolume total: ${tot.toLocaleString()} FCFA`);
+  window.location.href = `https://wa.me{txt}`;
+}
+
+checkLicense();
+saveAndRender();
+</script>
+</body>
+</html>
