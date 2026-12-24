@@ -1,139 +1,167 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>IIDT Mobile Money & Cabine Pro</title>
-<style>
-:root{--bg:#090e1a;--card:#131c31;--card2:#1a2540;--text:#f8fafc;--muted:#94a3b8;--accent:#22c55e;--wave:#1dc4ff;--om:#ff7900;--mtn:#ffcc00;--moov:#0066cc}
-*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-body{margin:0;background:var(--bg);color:var(--text);padding:12px 12px 86px}
-.top{display:flex;justify-content:space-between;align-items:center;background:var(--card);padding:12px;border-radius:14px;margin-bottom:12px;border:1px solid #263352}
-.bdg{background:#14532d;color:#4ade80;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
-.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid #263352}
-.ct{font-weight:800;font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.op{padding:10px;border-radius:12px;background:var(--card);border:1px solid #263352;border-left:5px solid var(--accent)}
-.op small{font-size:10px;color:var(--muted);font-weight:700}
-.op b{display:block;font-size:15px;margin-top:3px}
-.sb{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px}
-.sp{background:var(--card2);padding:9px 4px;border-radius:12px;text-align:center;border:1px solid #2c3b5e}
-.sp small{display:block;font-size:9px;color:var(--muted);font-weight:700}
-.sp b{font-size:13px}
-label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:600}
-input,select,button{width:100%;padding:10px;border-radius:10px;border:1px solid #334155;background:#0b1222;color:#fff;font-size:14px;margin-bottom:9px}
-button{background:var(--accent);color:#052e16;font-weight:800;border:none}
-button.sec{background:#263352;color:#f8fafc}
-button.om{background:#ff7900;color:#fff}
-button.mtn{background:#ffcc00;color:#000}
-button.moov{background:#0066cc;color:#fff}
-button.wa{background:#25D366;color:#052e16}
-button.red{background:#7f1d1d;color:#fecaca}
-.pg{display:none}.pg.act{display:block}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#0d1526;border-top:1px solid #263352;display:grid;grid-template-columns:repeat(5,1fr);padding:5px 2px;z-index:50}
-.nav button{background:none;color:var(--muted);margin:0;padding:5px 2px;font-size:10px;display:flex;flex-direction:column;align-items:center}
-.nav button.act{color:var(--accent);background:rgba(34,197,94,.12)}
-.tx{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #263352;font-size:13px}
-.chart{display:flex;align-items:flex-end;height:110px;gap:6px;padding-top:12px}
-.col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
-.bar{width:100%;background:#22c55e;border-radius:5px 5px 0 0;min-height:4px}
-canvas{background:#fff;border-radius:10px;width:100%;height:100px;touch-action:none;margin-bottom:8px}
-.lk{position:fixed;inset:0;background:#090e1a;z-index:99;display:flex;flex-direction:column;justify-content:center;padding:20px}
-</style>
-</head>
-<body>
-<div id="lk" class="lk"><div class="card"><h3>🔐 Licence IIDT Mobile Money & Cabine</h3><label>WhatsApp Partenaire</label><input id="lp" type="tel" placeholder="0152983477"><label>Clé IIDT v6</label><input id="lc" placeholder="IIDT-M202612-00000"><button onclick="act()">Activer</button><button class="sec" onclick="demo()">Mode Aperçu Démo</button></div></div>
-<div class="top"><div><b id="st">IIDT Mobile Money & Cabine</b><div style="font-size:11px;color:var(--muted)">Auto SMS/Wave • Cabine & Pass</div></div><span class="bdg" id="sb">● AUTO</span></div>
+ <script>
+let txs = JSON.parse(localStorage.getItem('iidt_mm_txs') || '[]');
+let cfg = JSON.parse(localStorage.getItem('iidt_mm_cfg') || '{"shop":"IIDT Mobile Money & Cabine","boss":"","cash":0,"uv":0}');
 
-<div id="p-caisse" class="pg act">
-  <div class="sb"><div class="sp"><small>ESPÈCES</small><b id="cb">0 F</b></div><div class="sp"><small>TOTAL UV</small><b id="ub">0 F</b></div><div class="sp"><small>GAINS/CABINE</small><b id="gb" style="color:#4ade80">0 F</b></div></div>
-  <div class="g2">
-    <div class="op" style="border-left-color:var(--wave)"><small>WAVE</small><b id="w0">0 F</b></div>
-    <div class="op" style="border-left-color:var(--om)"><small>ORANGE MONEY</small><b id="o0">0 F</b></div>
-    <div class="op" style="border-left-color:var(--mtn)"><small>MTN MoMo</small><b id="m0">0 F</b></div>
-    <div class="op" style="border-left-color:var(--moov)"><small>MOOV MONEY</small><b id="v0">0 F</b></div>
-  </div>
-  <div class="card"><div class="ct">➕ Opération Mobile Money</div>
-    <div class="g2">
-      <div><label>Opérateur</label><select id="op"><option>Wave</option><option>Orange Money</option><option>MTN MoMo</option><option>Moov Money</option></select></div>
-      <div><label>Type</label><select id="ty"><option>Dépôt</option><option>Retrait</option><option>Transfert</option></select></div>
-    </div>
-    <div class="g2">
-      <div><label>Montant (F)</label><input id="am" type="number" placeholder="10000"></div>
-      <div><label>Commission (F)</label><input id="cm" type="number" placeholder="0"></div>
-    </div>
-    <label>Tél. Client (Reçu WhatsApp)</label><input id="ph" type="tel" placeholder="0700000000">
-    <button onclick="addTx()">Enregistrer l'opération</button>
-  </div>
-</div>
+function chk() {
+  if (localStorage.getItem('iidt_mm_unlocked') === '1') {
+    document.getElementById('lk').style.display = 'none';
+  }
+}
+function act() {
+  const c = document.getElementById('lc').value.trim().toUpperCase();
+  if (c.startsWith('IIDT-')) {
+    localStorage.setItem('iidt_mm_unlocked', '1');
+    chk();
+  } else { alert('Clé IIDT invalide'); }
+}
+function demo() {
+  document.getElementById('lk').style.display = 'none';
+  document.getElementById('sb').innerText = '● DÉMO';
+}
+function rst() { localStorage.removeItem('iidt_mm_unlocked'); location.reload(); }
 
-<div id="p-cabine" class="pg">
-  <div class="card"><div class="ct">📞 Cabine Téléphonique Directe</div>
-    <label>Numéro à appeler</label><input id="cp" type="tel" placeholder="0707000000">
-    <div class="g2">
-      <div><label>Tarif appel (F)</label><input id="ca" type="number" value="100"></div>
-      <div><label>Réseau</label><select id="cn"><option>Orange CI</option><option>MTN CI</option><option>Moov CI</option></select></div>
-    </div>
-    <button onclick="callCab()">📞 Appeler & Encaisser</button>
-  </div>
-  <div class="card"><div class="ct">🌐 Pass Internet & Appels (USSD)</div>
-    <label>Numéro client bénéficiaire</label><input id="pp" type="tel" placeholder="0708000000">
-    <div class="g2">
-      <div><label>Montant Pass (F)</label><input id="pa" type="number" placeholder="500"></div>
-      <div><label>Paiement</label><select id="pm"><option>Orange Money (#144#)</option><option>Crédit Principal</option></select></div>
-    </div>
-    <div class="g2">
-      <button class="om" onclick="ussd('Pass OM','#144*3#')">🟠 Pass OM (#144*3#)</button>
-      <button class="om" onclick="ussd('Pass Orange','#149#')">🟠 Orange (#149#)</button>
-      <button class="mtn" onclick="ussd('Pass MTN','#105#')">🟡 MTN (#105#)</button>
-      <button class="moov" onclick="ussd('Pass Moov','#155#')">🔵 Moov (#155#)</button>
-    </div>
-  </div>
-</div>
+function tab(n, b) {
+  document.querySelectorAll('.pg').forEach(p => p.classList.remove('act'));
+  document.querySelectorAll('.nav button').forEach(x => x.classList.remove('act'));
+  document.getElementById('p-' + n).classList.add('act');
+  b.classList.add('act');
+  if (n === 'bilan') chr();
+}
 
-<div id="p-journal" class="pg">
-  <div class="card"><div class="ct"><span>📋 Journal Global</span><small id="cnt">0 op.</small></div>
-    <input id="sq" placeholder="Rechercher..." oninput="ren()">
-    <div id="lst"></div>
-  </div>
-</div>
+function saveCfg() {
+  cfg.shop = document.getElementById('cs').value || 'IIDT Mobile Money & Cabine';
+  cfg.boss = document.getElementById('cboss').value.replace(/\D/g, '');
+  cfg.cash = Number(document.getElementById('ccash').value) || 0;
+  cfg.uv = Number(document.getElementById('cuv').value) || 0;
+  localStorage.setItem('iidt_mm_cfg', JSON.stringify(cfg));
+  ren();
+  alert('Paramètres enregistrés !');
+}
 
-<div id="p-bilan" class="pg">
-  <div class="card"><div class="ct">📈 Activité 7 derniers jours</div><div id="ch" class="chart"></div></div>
-  <div class="card"><div class="ct">📊 Synthèse du jour</div><div id="ds" style="font-size:13px;line-height:1.7"></div>
-    <button class="wa" style="margin-top:10px" onclick="rep()">📤 Point du Soir WhatsApp</button>
-  </div>
-</div>
+function dial(u) {
+  if (window.AndroidBridge && AndroidBridge.dialNumberOrUssd) {
+    AndroidBridge.dialNumberOrUssd(u);
+  } else {
+    location.href = 'tel:' + encodeURIComponent(u);
+  }
+}
 
-<div id="p-reg" class="pg">
-  <div class="card"><div class="ct">⚡ Réglages & Capture Auto</div>
-    <button class="sec" onclick="if(window.AndroidBridge)AndroidBridge.openNotificationAccess();else alert('APK Android requis')">⚙️ Activer lecture auto Wave</button>
-    <label>Nom du Kiosque</label><input id="cs">
-    <label>WhatsApp Patron</label><input id="cboss" type="tel" placeholder="2250152983477">
-    <label>Fond Espèces initial (F)</label><input id="ccash" type="number">
-    <label>Fond UV initial par opérateur (F)</label><input id="cuv" type="number">
-    <button onclick="saveCfg()">Sauvegarder</button>
-  </div>
-  <div class="card"><div class="ct">✍️ Signature Gérant</div>
-    <canvas id="sig" width="300" height="100"></canvas>
-    <div class="g2"><button class="sec" onclick="clrS()">Effacer</button><button onclick="savS()">Valider</button></div>
-  </div>
-  <div class="card"><button class="sec" onclick="exp()">💾 Sauvegarde JSON</button><button class="red" onclick="rst()">🔒 Verrouiller</button></div>
-</div>
+function callCab() {
+  const n = document.getElementById('cp').value.replace(/\s+/g, '');
+  const a = Number(document.getElementById('ca').value) || 0;
+  const r = document.getElementById('cn').value;
+  if (!n) return alert('Entrez le numéro à appeler');
+  if (a > 0) {
+    const d = new Date();
+    txs.push({ op: 'Cabine ' + r, type: 'Appel Cabine', amt: a, comm: a, phone: n, iso: d.toISOString().slice(0, 10), date: d.toLocaleString('fr-FR') });
+    sav();
+  }
+  dial(n);
+}
 
-<div class="nav">
-  <button class="act" onclick="tab('caisse',this)"><span>💳</span>Caisse</button>
-  <button onclick="tab('cabine',this)"><span>📞</span>Cabine</button>
-  <button onclick="tab('journal',this)"><span>📋</span>Journal</button>
-  <button onclick="tab('bilan',this)"><span>📊</span>Bilan</button>
-  <button onclick="tab('reg',this)"><span>⚙️</span>Réglages</button>
-</div>
+function ussd(l, u) {
+  const n = document.getElementById('pp').value.replace(/\s+/g, '');
+  const a = Number(document.getElementById('pa').value) || 0;
+  const m = document.getElementById('pm').value;
+  if (a > 0) {
+    const d = new Date();
+    txs.push({ op: l, type: 'Pass (' + m + ')', amt: a, comm: Math.round(a * 0.05), phone: n, iso: d.toISOString().slice(0, 10), date: d.toLocaleString('fr-FR') });
+    sav();
+  }
+  dial(u);
+}
 
-<script>
-let txs=JSON.parse(localStorage.getItem('iidt_mm_txs')||'[]');
-let cfg=JSON.parse(localStorage.getItem('iidt_mm_cfg')||'{"shop":"IIDT Mobile Money & Cabine","boss":"","cash":0,"uv":0}');
-function chk(){if(localStorage.getItem('iidt_mm_unlocked')==='1')document.getElementById('lk').style.display='none'}
-function act(){if(document.getElementById('lc').value.trim().toUpperCase().startsWith('IIDT-')){localStorage.setItem('iidt_mm_unlocked','1');chk()}else alert('Clé invalide')}
-function demo(){document.getElementById('lk').style.display='none';document.getElementById('sb').innerText='● DÉMO'}
-function rst(){localStorage.removeItem('iidt_mm_unlocked');location.reload()}
-function tab(n,b){document.querySelectorAll('.pg').forEach(p=>p.classList.remove('act'));document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('act'));document.getElementById('p-'+n).classList.add('act');b.classList.add('act');if(n==='bilan')chr()}
+function addTx() {
+  const op = document.getElementById('op').value;
+  const ty = document.getElementById('ty').value;
+  const am = Number(document.getElementById('am').value);
+  const cm = Number(document.getElementById('cm').value) || 0;
+  const ph = document.getElementById('ph').value.replace(/\D/g, '');
+  if (!am) return alert('Montant requis');
+  const d = new Date();
+  txs.push({ op, type: ty, amt: am, comm: cm, phone: ph, iso: d.toISOString().slice(0, 10), date: d.toLocaleString('fr-FR') });
+  document.getElementById('am').value = '';
+  document.getElementById('cm').value = '';
+  sav();
+}
+
+window.onNativeMobileMoneyTx = function(op, am, raw) {
+  const ty = /retrait|retire|envoy|debit/i.test(raw) ? 'Retrait' : 'Dépôt';
+  const d = new Date();
+  txs.push({ op, type: ty, amt: Number(am), comm: 0, phone: '', iso: d.toISOString().slice(0, 10), date: d.toLocaleString('fr-FR'), auto: true });
+  sav();
+};
+
+function sav() { localStorage.setItem('iidt_mm_txs', JSON.stringify(txs)); ren(); }
+
+function ren() {
+  document.getElementById('st').innerText = cfg.shop;
+  document.getElementById('cs').value = cfg.shop;
+  document.getElementById('cboss').value = cfg.boss;
+  document.getElementById('ccash').value = cfg.cash;
+  document.getElementById('cuv').value = cfg.uv;
+  let uv = { 'Wave': cfg.uv, 'Orange Money': cfg.uv, 'MTN MoMo': cfg.uv, 'Moov Money': cfg.uv }, cash = cfg.cash, gc = 0;
+  txs.forEach(t => {
+    const a = Number(t.amt), c = Number(t.comm) || 0; gc += c;
+    if (t.type === 'Appel Cabine' || t.type.startsWith('Pass')) {
+      cash += a; if (t.type.includes('Orange Money')) uv['Orange Money'] -= a;
+    } else if (t.type === 'Dépôt' || t.type === 'Transfert') {
+      cash += a + c; if (uv[t.op] !== undefined) uv[t.op] -= a;
+    } else {
+      cash -= a; if (uv[t.op] !== undefined) uv[t.op] += a + c;
+    }
+  });
+  document.getElementById('w0').innerText = uv['Wave'].toLocaleString() + ' F';
+  document.getElementById('o0').innerText = uv['Orange Money'].toLocaleString() + ' F';
+  document.getElementById('m0').innerText = uv['MTN MoMo'].toLocaleString() + ' F';
+  document.getElementById('v0').innerText = uv['Moov Money'].toLocaleString() + ' F';
+  const tuv = uv['Wave'] + uv['Orange Money'] + uv['MTN MoMo'] + uv['Moov Money'];
+  document.getElementById('cb').innerText = cash.toLocaleString() + ' F';
+  document.getElementById('ub').innerText = tuv.toLocaleString() + ' F';
+  document.getElementById('gb').innerText = gc.toLocaleString() + ' F';
+  const q = (document.getElementById('sq').value || '').toLowerCase();
+  const fl = txs.filter(t => t.op.toLowerCase().includes(q) || t.type.toLowerCase().includes(q) || String(t.amt).includes(q));
+  document.getElementById('cnt').innerText = fl.length + ' op.';
+  const l = document.getElementById('lst');
+  l.innerHTML = fl.length ? '' : '<p style="color:var(--muted)">Aucune opération.</p>';
+  fl.slice().reverse().forEach(t => {
+    const m = encodeURIComponent(`REÇU ${cfg.shop}\n${t.op} (${t.type})\nMontant: ${Number(t.amt).toLocaleString()} F\nDate: ${t.date}`);
+    l.innerHTML += `<div class="tx"><div><b>${t.op}</b> • ${t.type}${t.auto ? ' [AUTO]' : ''}<br><small style="color:var(--muted)">${t.date}</small></div><div style="text-align:right"><b>${Number(t.amt).toLocaleString()} F</b><br><a href="https://wa.me{t.phone || ''}?text=${m}" style="color:#4ade80;font-size:11px;text-decoration:none">Reçu WA ↗</a></div></div>`;
+  });
+  const td = new Date().toISOString().slice(0, 10), tt = txs.filter(t => t.iso === td), vl = tt.reduce((s, t) => s + Number(t.amt), 0);
+  document.getElementById('ds').innerHTML = `• Opérations du jour : <b>${tt.length}</b><br>• Volume jour : <b>${vl.toLocaleString()} F</b><br>• Caisse Espèces : <b>${cash.toLocaleString()} F</b><br>• Total UV : <b>${tuv.toLocaleString()} F</b><br>• Gains & Cabine : <b style="color:#4ade80">${gc.toLocaleString()} F</b>`;
+}
+
+function chr() {
+  const c = document.getElementById('ch'); c.innerHTML = ''; let d = [];
+  for (let i = 6; i >= 0; i--) {
+    const dt = new Date(Date.now() - i * 864e5), iso = dt.toISOString().slice(0, 10);
+    d.push({ l: dt.toLocaleDateString('fr-FR', { weekday: 'short' }), s: txs.filter(t => t.iso === iso).reduce((a, b) => a + Number(b.amt), 0) });
+  }
+  const mx = Math.max(...d.map(x => x.s), 1);
+  d.forEach(x => { c.innerHTML += `<div class="col"><div class="bar" style="height:${Math.max(Math.round(x.s / mx * 90), 4)}px"></div><small style="font-size:9px;color:var(--muted)">${x.l}</small></div>`; });
+}
+
+function rep() {
+  const td = new Date().toISOString().slice(0, 10), tt = txs.filter(t => t.iso === td), vl = tt.reduce((s, t) => s + Number(t.amt), 0);
+  const tx = encodeURIComponent(`POINT DU SOIR - ${cfg.shop}\nOpérations: ${tt.length}\nVolume: ${vl.toLocaleString()} F\nEspèces: ${document.getElementById('cb').innerText}\nUV: ${document.getElementById('ub').innerText}\nGains/Cabine: ${document.getElementById('gb').innerText}`);
+  location.href = `https://wa.me{cfg.boss || ''}?text=${tx}`;
+}
+
+function exp() {
+  const a = document.createElement('a');
+  a.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({ cfg, txs }));
+  a.download = 'backup_iidt_mm.json'; a.click();
+}
+
+const cv = document.getElementById('sig'), cx = cv.getContext('2d'); let dr = false;
+cv.addEventListener('touchstart', e => { dr = true; const r = cv.getBoundingClientRect(), t = e.touches[0]; cx.beginPath(); cx.moveTo((t.clientX - r.left) * (cv.width / r.width), (t.clientY - r.top) * (cv.height / r.height)); });
+cv.addEventListener('touchmove', e => { if (!dr) return; e.preventDefault(); const r = cv.getBoundingClientRect(), t = e.touches[0]; cx.lineWidth = 2.5; cx.strokeStyle = '#000'; cx.lineTo((t.clientX - r.left) * (cv.width / r.width), (t.clientY - r.top) * (cv.height / r.height)); cx.stroke(); });
+cv.addEventListener('touchend', () => dr = false);
+function clrS() { cx.clearRect(0, 0, cv.width, cv.height); }
+function savS() { localStorage.setItem('iidt_mm_sig', cv.toDataURL()); alert('Signature enregistrée !'); }
+
+chk(); ren();
+</script>
+</body>
+</html>
