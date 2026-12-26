@@ -77,3 +77,84 @@ input,select{width:100%;background:#0f172a;border:1px solid #475569;color:#fff;p
       <button class="btn" onclick="saveManualOp()">Enregistrer l'opération</button>
     </div>
   </div>
+  <div id="tab-cabine" class="tab">
+    <div class="card">
+      <b style="display:block;margin-bottom:8px">📞 Cabine Téléphonique & Appels Directs</b>
+      <input id="callDest" type="tel" placeholder="Numéro à appeler (ex: 0708091011)">
+      <button class="btn btn-blue" onclick="makeCabineCall()">📲 Lancer l'appel Cabine</button>
+    </div>
+    <div class="card">
+      <b style="display:block;margin-bottom:8px">🌐 Vente Pass Internet & Unités (USSD)</b>
+      <div class="ussd-row" style="grid-template-columns:repeat(3,1fr)">
+        <button class="btn-u" style="background:#ea580c" onclick="runUssd('#149#')">Orange #149#</button>
+        <button class="btn-u" style="background:#ca8a04" onclick="runUssd('*105#')">MTN *105#</button>
+        <button class="btn-u" style="background:#1d4ed8" onclick="runUssd('*155*4#')">Moov *155*4#</button>
+      </div>
+      <input id="passAmt" type="number" placeholder="Montant encaissé Pass/Appel (FCFA)">
+      <input id="passCli" type="tel" placeholder="Tél. client (optionnel)">
+      <button class="btn" onclick="saveCabineSale()">Encaisser Vente Cabine / Pass</button>
+    </div>
+  </div>
+
+  <div id="tab-journal" class="tab">
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+      <b>📋 Journal Temps Réel</b>
+      <button class="btn-u btn-red" style="padding:8px 10px" onclick="undoLast()">↩️ Annuler dernière</button>
+    </div>
+    <div id="txList"></div>
+  </div>
+
+  <div id="tab-bilan" class="tab">
+    <div class="card">
+      <b>🌤️ Météo de Caisse :</b> <span id="meteoTxt" style="color:#34d399;font-weight:700">Activité normale</span>
+    </div>
+    <div class="grid2">
+      <div class="op"><small>AUJOURD'HUI</small><b id="stat-day">0 F</b></div>
+      <div class="op om"><small>CETTE SEMAINE</small><b id="stat-week">0 F</b></div>
+      <div class="op mtn"><small>CE MOIS-CI</small><b id="stat-month">0 F</b></div>
+      <div class="op moov"><small>TOTAL CUMULÉ</small><b id="stat-total">0 F</b></div>
+    </div>
+    <div class="card">
+      <small style="color:#94a3b8;display:block;margin-bottom:6px">📈 Courbe d'activité sur 7 jours</small>
+      <canvas id="chart7" height="120" style="width:100%;background:#0f172a;border-radius:10px"></canvas>
+    </div>
+    <button class="btn" style="background:#16a34a" onclick="sendDailyReportWa()">📤 Envoyer Point du Soir WhatsApp</button>
+  </div>
+
+  <div id="tab-reglages" class="tab">
+    <div class="card">
+      <b style="display:block;margin-bottom:8px">🛠️ Outils Kiosque & Approvisionnement</b>
+      <input id="patronPhone" type="tel" placeholder="N° WhatsApp / SMS Patron (ex: 0152983477)">
+      <input id="lowLimit" type="number" placeholder="Alerte seuil bas UV/Cash (ex: 25000)">
+      <select id="supplyTarget"><option value="CASH">Approvisionner Cash Tiroir</option><option value="WAVE">Approvisionner UV Wave</option><option value="ORANGE">Approvisionner UV Orange</option><option value="MTN">Approvisionner UV MTN</option><option value="MOOV">Approvisionner UV Moov</option></select>
+      <input id="supplyAmt" type="number" placeholder="Montant Approvisionnement ou Dépense">
+      <div class="grid2">
+        <button class="btn btn-blue" onclick="addSupply(1)">➕ Approvisionner</button>
+        <button class="btn btn-orange" onclick="addSupply(-1)">➖ Sortie / Charge</button>
+      </div>
+      <button class="btn btn-gold" style="margin-top:6px" onclick="closeDay()">🔒 Clôture Journée & Report Solde</button>
+    </div>
+    <div class="card">
+      <small style="color:#94a3b8;display:block;margin-bottom:4px">✍️ Signature Tactile Gérant</small>
+      <canvas id="sigPad" height="90" style="width:100%;background:#fff;border-radius:8px;touch-action:none"></canvas>
+      <button class="btn-u" style="background:#475569;margin-top:4px;padding:6px 10px" onclick="clearSig()">Effacer signature</button>
+    </div>
+    <div class="card" style="border-color:#38bdf8">
+      <b style="display:block;margin-bottom:8px;color:#38bdf8">📞 Assistance & Commandes Ingénieur IIDT</b>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+        <a href="https://wa.me" class="btn-u" style="background:#16a34a;text-align:center;text-decoration:none;padding:10px 4px">WhatsApp</a>
+        <a href="tel:0152983477" class="btn-u" style="background:#2563eb;text-align:center;text-decoration:none;padding:10px 4px">Appel Direct</a>
+        <a href="mailto:oraclesalomonhenoc@gmail.com" class="btn-u" style="background:#dc2626;text-align:center;text-decoration:none;padding:10px 4px">Gmail IIDT</a>
+      </div>
+      <button class="btn btn-red" style="margin-top:10px" onclick="lockAppTest()">🔐 Verrouiller (Tester Licence v6)</button>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button id="nav-caisse" class="active" onclick="goTab('caisse')">💳<br>Caisse</button>
+  <button id="nav-cabine" onclick="goTab('cabine')">📞<br>Cabine</button>
+  <button id="nav-journal" onclick="goTab('journal')">📋<br>Journal</button>
+  <button id="nav-bilan" onclick="goTab('bilan')">📊<br>Bilan</button>
+  <button id="nav-reglages" onclick="goTab('reglages')">⚙️<br>Réglages</button>
+</div>
